@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pengurus — Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    header { position: static; background: var(--hijau-tua); color: #ffffff; border-bottom: 2px solid var(--emas); }
+    .top-bar { max-width: 1220px; margin: 0 auto; padding: 0.9rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .dash-wrap { max-width: 1220px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--garis); padding-bottom: 0.75rem; }
+    .tab-btn { background: var(--putih); color: var(--hijau-tua); border: 1px solid var(--garis); padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--hijau-tua); color: #ffffff; border-color: var(--hijau-tua); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.95rem; margin-bottom: 1.35rem; }
+    .stat-card { background: var(--putih); border-radius: 10px; padding: 1rem 1.15rem; border: 1px solid var(--garis); border-top: 3px solid var(--hijau-tua); }
+    .stat-card.highlight { border-top-color: var(--emas); }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--abu); }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--hijau-tua); margin-top: 0.2rem; }
+
+    .panel { background: var(--putih); border-radius: 10px; padding: 1.25rem; border: 1px solid var(--garis); margin-bottom: 1.35rem; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.95rem; padding-bottom: 0.6rem; border-bottom: 1px solid #edf2ef; }
+    .panel-head h2 { font-size: 1.15rem; }
+
+    .badge-status { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 5px; font-size: 0.74rem; font-weight: 700; }
+    .st-published { background: #dff3e7; color: #0f5132; }
+    .st-draft { background: #fff3cd; color: #7a5200; }
+    .aksi-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+    .field { margin-bottom: 0.82rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--hijau-tua); margin-bottom: 0.28rem; }
+    .field small { display: block; font-size: 0.76rem; color: var(--abu); margin-top: 0.22rem; }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="email"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field input[type="datetime-local"],
+    .field input[type="file"],
+    .field select,
+    .field textarea {
+      width: 100%; padding: 0.55rem 0.72rem; border: 1px solid #c9d4ce; border-radius: 7px; font-size: 0.88rem; font-family: inherit;
+    }
+    .field input[type="color"] { width: 100%; height: 40px; padding: 0.18rem; border: 1px solid #c9d4ce; border-radius: 7px; cursor: pointer; }
+    .field textarea { min-height: 86px; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .preset-card { border: 1px solid var(--garis); border-radius: 8px; padding: 0.75rem; background: #fafcfb; cursor: pointer; }
+    .preset-card.aktif { border-color: var(--emas); background: #fffdf6; }
+    .swatch-row { display: flex; gap: 0.3rem; margin-bottom: 0.45rem; }
+    .swatch { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); }
+
+    .lampiran-thumb { width: 54px; height: 40px; object-fit: cover; border-radius: 5px; border: 1px solid #cbd6d0; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(8, 28, 20, 0.6); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--putih); max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 1.5rem; border-top: 3px solid var(--emas); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div><strong>Dashboard DKM — Masjid Darussalam Al-Amin</strong></div>
+      <div class="top-actions">
+        <a href="index.html" class="btn btn-outline-light btn-sm">Beranda Publik</a>
+        <button class="btn btn-emas btn-sm" id="btnBukaProfil">Profil, Peta &amp; Foto</button>
+        <button class="btn btn-outline-light btn-sm" id="btnLogout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-wrap">
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="ringkasan" onclick="pindahTab('ringkasan')">Ringkasan</button>
+      <button type="button" class="tab-btn" data-tab="github" onclick="pindahTab('github')">Hubungkan GitHub</button>
+      <button type="button" class="tab-btn" data-tab="tema" onclick="pindahTab('tema')">Edit Tema &amp; Banner</button>
+      <button type="button" class="tab-btn" data-tab="keuangan" onclick="pindahTab('keuangan')">Keuangan</button>
+      <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Warta</button>
+      <button type="button" class="tab-btn" data-tab="agenda" onclick="pindahTab('agenda')">Agenda</button>
+      <button type="button" class="tab-btn" data-tab="galeri" onclick="pindahTab('galeri')">Galeri</button>
+    </div>
+
+    <!-- TAB 1: RINGKASAN -->
+    <div class="tab-pane active" id="pane-ringkasan">
+      <section class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Warta</div><div class="stat-val" id="statBerita">0</div></div>
+        <div class="stat-card"><div class="stat-label">Agenda</div><div class="stat-val" id="statAgenda">0</div></div>
+        <div class="stat-card"><div class="stat-label">Galeri</div><div class="stat-val" id="statGaleri">0</div></div>
+        <div class="stat-card"><div class="stat-label">Penerimaan</div><div class="stat-val" id="statMasuk">Rp 0</div></div>
+        <div class="stat-card"><div class="stat-label">Pengeluaran</div><div class="stat-val" id="statKeluar">Rp 0</div></div>
+        <div class="stat-card highlight"><div class="stat-label">Saldo Kas</div><div class="stat-val" id="statSaldo">Rp 0</div></div>
+      </section>
+      <div class="panel">
+        <div class="panel-head"><h2>Status Koneksi GitHub</h2></div>
+        <p id="ringkasanGhStatus" class="meta" style="margin:0;">Belum terhubung ke repositori GitHub.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: HUBUNGKAN GITHUB -->
+    <div class="tab-pane" id="pane-github">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Hubungkan Langsung ke Repositori GitHub</h2>
+            <p class="meta" style="margin-top:0.2rem;">Setelah diisi sekali, setiap perubahan di dashboard langsung memperbarui website publik Anda tanpa database luar.</p>
+          </div>
+        </div>
+        <form id="formGithub">
+          <div class="form-grid">
+            <div class="field">
+              <label for="ghOwner">Username GitHub</label>
+              <input type="text" id="ghOwner" placeholder="contoh: wcff188-beep" required>
+            </div>
+            <div class="field">
+              <label for="ghRepo">Nama Repositori GitHub</label>
+              <input type="text" id="ghRepo" placeholder="contoh: masjid-darussalam" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" value="main" required>
+            </div>
+            <div class="field">
+              <label for="ghToken">GitHub Personal Access Token</label>
+              <input type="password" id="ghToken" placeholder="github_pat_... atau ghp_..." required>
+              <small>Buat token di GitHub → Settings → Developer settings → Personal access tokens (izin Contents: Read and write).</small>
+            </div>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan Pengaturan GitHub</button>
+            <button type="button" class="btn btn-draft" onclick="hapusConfigGithub()">Hapus Pengaturan</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- TAB 3: EDIT TEMA & WARNA BANNER -->
+    <div class="tab-pane" id="pane-tema">
+      <section class="panel">
+        <div class="panel-head"><h2>Edit Tema &amp; Warna Banner</h2></div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <form id="formTema">
+          <div class="form-grid">
+            <div class="field"><label>Warna Awal Banner</label><input type="color" id="tBannerStart"></div>
+            <div class="field"><label>Warna Tengah Banner</label><input type="color" id="tBannerMid"></div>
+            <div class="field"><label>Warna Akhir Banner</label><input type="color" id="tBannerEnd"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Warna Aksen Banner</label><input type="color" id="tBannerAccent"></div>
+            <div class="field"><label>Warna Utama</label><input type="color" id="tPrimary"></div>
+            <div class="field"><label>Warna Aksen</label><input type="color" id="tAccent"></div>
+          </div>
+          <button type="submit" class="btn btn-hijau">Simpan Tema ke Website</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- TAB 4: KEUANGAN -->
+    <div class="tab-pane" id="pane-keuangan">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Keuangan &amp; Lampiran (PDF / Gambar)</h2>
+          <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan()">+ Tambah Transaksi</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal</th><th>Lampiran</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodyKeuangan"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 5: BERITA -->
+    <div class="tab-pane" id="pane-berita">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Warta &amp; Pengumuman</h2>
+          <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita()">+ Tambah Warta</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Judul</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodyBerita"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 6: AGENDA -->
+    <div class="tab-pane" id="pane-agenda">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Agenda &amp; Jadwal</h2>
+          <button class="btn btn-hijau btn-sm" onclick="bukaFormAgenda()">+ Tambah Agenda</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kegiatan</th><th>Sorotan</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodyAgenda"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 7: GALERI -->
+    <div class="tab-pane" id="pane-galeri">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Galeri Foto</h2>
+          <button class="btn btn-hijau btn-sm" onclick="bukaFormGaleri()">+ Tambah Foto</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Judul</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodyGaleri"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalForm">
+    <div class="modal-box">
+      <h3 id="modalFormTitle" style="color:var(--hijau-tua);margin-bottom:1rem;"></h3>
+      <div id="modalFormBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    if (localStorage.getItem(SESSION_KEY) !== "1") window.location.href = "login.html";
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "index.html";
+    });
+
+    let dashState = normalizeState(defaultState);
+    let selectedPreset = "zamrud_emas";
+
+    function pindahTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tab));
+    }
+
+    function tutupModal() {
+      document.getElementById("modalForm").classList.remove("open");
+    }
+
+    function renderGithubForm() {
+      const cfg = getGithubConfig();
+      document.getElementById("ghOwner").value = cfg.owner;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghBranch").value = cfg.branch;
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("ringkasanGhStatus").textContent = (cfg.owner && cfg.repo && cfg.token)
+        ? `Terhubung ke repositori ${cfg.owner}/${cfg.repo} (branch: ${cfg.branch}).`
+        : "Belum terhubung ke repositori GitHub. Buka tab 'Hubungkan GitHub' untuk mengisi sekali.";
+    }
+
+    document.getElementById("formGithub").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveGithubConfig({
+        owner: document.getElementById("ghOwner").value,
+        repo: document.getElementById("ghRepo").value,
+        branch: document.getElementById("ghBranch").value,
+        token: document.getElementById("ghToken").value
+      });
+      renderGithubForm();
+      alert("Pengaturan GitHub disimpan.");
+    });
+
+    function hapusConfigGithub() {
+      localStorage.removeItem(GH_CFG_KEY);
+      renderGithubForm();
+      alert("Pengaturan GitHub dihapus.");
+    }
+
+    function renderTemaForm() {
+      const t = dashState.tema;
+      selectedPreset = t.preset || "zamrud_emas";
+      document.getElementById("presetGrid").innerHTML = Object.entries(TEMA_PRESET).map(([k, pr]) => `
+        <div class="preset-card ${selectedPreset === k ? "aktif" : ""}" onclick="pilihPreset('${k}')">
+          <div class="swatch-row">
+            <span class="swatch" style="background:${pr.banner_mid};"></span>
+            <span class="swatch" style="background:${pr.banner_end};"></span>
+            <span class="swatch" style="background:${pr.banner_accent};"></span>
+          </div>
+          <strong>${escapeHTML(pr.nama)}</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("tBannerStart").value = t.banner_start;
+      document.getElementById("tBannerMid").value = t.banner_mid;
+      document.getElementById("tBannerEnd").value = t.banner_end;
+      document.getElementById("tBannerAccent").value = t.banner_accent;
+      document.getElementById("tPrimary").value = t.primary;
+      document.getElementById("tAccent").value = t.accent;
+    }
+
+    function pilihPreset(k) {
+      const pr = TEMA_PRESET[k];
+      if (!pr) return;
+      selectedPreset = k;
+      document.getElementById("tBannerStart").value = pr.banner_start;
+      document.getElementById("tBannerMid").value = pr.banner_mid;
+      document.getElementById("tBannerEnd").value = pr.banner_end;
+      document.getElementById("tBannerAccent").value = pr.banner_accent;
+      document.getElementById("tPrimary").value = pr.primary;
+      document.getElementById("tAccent").value = pr.accent;
+      renderTemaForm();
+    }
+
+    document.getElementById("formTema").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const next = normalizeState(dashState);
+      next.tema = {
+        ...next.tema,
+        preset: selectedPreset,
+        banner_start: document.getElementById("tBannerStart").value,
+        banner_mid: document.getElementById("tBannerMid").value,
+        banner_end: document.getElementById("tBannerEnd").value,
+        banner_accent: document.getElementById("tBannerAccent").value,
+        primary: document.getElementById("tPrimary").value,
+        accent: document.getElementById("tAccent").value
+      };
+      if (await savePortalDataToGithub(next)) {
+        dashState = next;
+        renderDashboard();
+        alert("Tema berhasil disimpan ke website.");
+      }
+    });
+
+    function renderDashboard() {
+      applyTheme(dashState.tema);
+      renderGithubForm();
+      renderTemaForm();
+
+      document.getElementById("statBerita").textContent = dashState.berita.length;
+      document.getElementById("statAgenda").textContent = dashState.agenda.length;
+      document.getElementById("statGaleri").textContent = dashState.galeri.length;
+
+      const masuk = dashState.keuangan.filter((k) => k.jenis === "pemasukan").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const keluar = dashState.keuangan.filter((k) => k.jenis === "pengeluaran").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      document.getElementById("statMasuk").textContent = formatRupiah(masuk);
+      document.getElementById("statKeluar").textContent = formatRupiah(keluar);
+      document.getElementById("statSaldo").textContent = formatRupiah(masuk - keluar);
+
+      document.getElementById("tbodyBerita").innerHTML = dashState.berita.length
+        ? dashState.berita.map((b) => `
+            <tr>
+              <td>${escapeHTML(b.judul)}</td>
+              <td><span class="badge-status ${b.status === "published" ? "st-published" : "st-draft"}">${b.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td>${formatTanggal(b.tanggal)}</td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita('${b.id}')">Edit</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('berita','${b.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Belum ada warta.</td></tr>`;
+
+      document.getElementById("tbodyAgenda").innerHTML = dashState.agenda.length
+        ? dashState.agenda.map((a) => `
+            <tr>
+              <td>${escapeHTML(a.nama_kegiatan)}</td>
+              <td>${a.info_terbaru ? "Ya" : "Tidak"}</td>
+              <td>${formatTanggalWaktu(a.tanggal)}</td>
+              <td><span class="badge-status ${a.status === "published" ? "st-published" : "st-draft"}">${a.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormAgenda('${a.id}')">Edit</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('agenda','${a.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Belum ada agenda.</td></tr>`;
+
+      document.getElementById("tbodyGaleri").innerHTML = dashState.galeri.length
+        ? dashState.galeri.map((g) => `
+            <tr>
+              <td>${escapeHTML(g.judul)}</td>
+              <td><span class="badge-status ${g.status === "published" ? "st-published" : "st-draft"}">${g.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td>${formatTanggal(g.tanggal)}</td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormGaleri('${g.id}')">Edit</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('galeri','${g.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Belum ada foto galeri.</td></tr>`;
+
+      document.getElementById("tbodyKeuangan").innerHTML = dashState.keuangan.length
+        ? dashState.keuangan.map((k) => `
+            <tr>
+              <td>${formatTanggal(k.tanggal)}</td>
+              <td>${k.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran"}</td>
+              <td>${escapeHTML(k.kategori)}</td>
+              <td>${escapeHTML(k.uraian)}</td>
+              <td>${formatRupiah(k.nominal)}</td>
+              <td>${k.lampiran_url ? (isPdfLampiran(k) ? escapeHTML(k.lampiran_nama || "PDF") : `<img src="${k.lampiran_url}" class="lampiran-thumb">`) : "-"}</td>
+              <td><span class="badge-status ${k.status === "published" ? "st-published" : "st-draft"}">${k.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan('${k.id}')">Edit</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('keuangan','${k.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8">Belum ada transaksi keuangan.</td></tr>`;
+    }
+
+    async function hapusItem(koleksi, id) {
+      if (!confirm("Hapus data ini?")) return;
+      const next = normalizeState(dashState);
+      next[koleksi] = next[koleksi].filter((x) => String(x.id) !== String(id));
+      if (await savePortalDataToGithub(next)) {
+        dashState = next;
+        renderDashboard();
+      }
+    }
+
+    document.getElementById("btnBukaProfil").addEventListener("click", () => {
+      const p = dashState.profil;
+      document.getElementById("modalFormTitle").textContent = "Profil, Peta & Foto";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fProfil">
+          <div class="field"><label>Label Atas Banner</label><input type="text" id="pKicker" value="${escapeHTML(p.kicker_hero)}"></div>
+          <div class="form-grid">
+            <div class="field"><label>Nama Utama</label><input type="text" id="pNama" value="${escapeHTML(p.nama_masjid)}" required></div>
+            <div class="field"><label>Sub Nama</label><input type="text" id="pSubNama" value="${escapeHTML(p.sub_nama_masjid)}"></div>
+          </div>
+          <div class="field"><label>Deskripsi Banner</label><textarea id="pTagline">${escapeHTML(p.tagline)}</textarea></div>
+          <div class="field"><label>Foto Background Banner (opsional)</label><input type="file" id="pHero" accept="image/*"></div>
+          <div class="field"><label>Logo Masjid (opsional)</label><input type="file" id="pLogo" accept="image/*"></div>
+          <div class="field"><label>Sambutan</label><textarea id="pSambutan">${escapeHTML(p.sambutan)}</textarea></div>
+          <div class="field"><label>Profil Masjid</label><textarea id="pProfil">${escapeHTML(p.profil_singkat)}</textarea></div>
+          <div class="field"><label>Alamat</label><textarea id="pAlamat">${escapeHTML(p.alamat)}</textarea></div>
+          <div class="field"><label>URL / Kode Embed Google Maps</label><input type="text" id="pMapsEmbed" value="${escapeHTML(p.maps_embed_url)}"></div>
+          <div class="field"><label>Link Google Maps</label><input type="url" id="pMapsLink" value="${escapeHTML(p.maps_link_url)}"></div>
+          <div class="form-grid">
+            <div class="field"><label>Telepon / WA</label><input type="text" id="pTelp" value="${escapeHTML(p.telepon)}"></div>
+            <div class="field"><label>Email</label><input type="email" id="pEmail" value="${escapeHTML(p.email)}"></div>
+          </div>
+          <div class="field"><label>Catatan Footer</label><textarea id="pFooterCatatan">${escapeHTML(p.catatan_footer)}</textarea></div>
+          <div class="field"><label>Hak Cipta Footer</label><input type="text" id="pFooterHak" value="${escapeHTML(p.hak_cipta_footer)}"></div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan ke Website</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fProfil").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = normalizeState(dashState);
+        const heroFile = await readFileAsData(document.getElementById("pHero"));
+        const logoFile = await readFileAsData(document.getElementById("pLogo"));
+        next.profil = {
+          kicker_hero: document.getElementById("pKicker").value.trim(),
+          nama_masjid: document.getElementById("pNama").value.trim(),
+          sub_nama_masjid: document.getElementById("pSubNama").value.trim(),
+          tagline: document.getElementById("pTagline").value.trim(),
+          foto_hero: heroFile ? heroFile.dataUrl : next.profil.foto_hero,
+          logo: logoFile ? logoFile.dataUrl : next.profil.logo,
+          sambutan: document.getElementById("pSambutan").value.trim(),
+          profil_singkat: document.getElementById("pProfil").value.trim(),
+          alamat: document.getElementById("pAlamat").value.trim(),
+          maps_embed_url: document.getElementById("pMapsEmbed").value.trim(),
+          maps_link_url: document.getElementById("pMapsLink").value.trim(),
+          telepon: document.getElementById("pTelp").value.trim(),
+          email: document.getElementById("pEmail").value.trim(),
+          catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
+          hak_cipta_footer: document.getElementById("pFooterHak").value.trim()
+        };
+        if (await savePortalDataToGithub(next)) {
+          dashState = next;
+          tutupModal();
+          renderDashboard();
+          alert("Profil berhasil diperbarui.");
+        }
+      });
+    });
+
+    function bukaFormBerita(id = null) {
+      const item = id ? dashState.berita.find((b) => String(b.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Warta" : "Tambah Warta";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fBerita">
+          <div class="field"><label>Judul</label><input type="text" id="bJudul" value="${escapeHTML(item ? item.judul : "")}" required></div>
+          <div class="field"><label>Ringkasan</label><input type="text" id="bRingkasan" value="${escapeHTML(item ? item.ringkasan : "")}"></div>
+          <div class="field"><label>Isi</label><textarea id="bIsi" required>${escapeHTML(item ? item.isi : "")}</textarea></div>
+          <div class="field"><label>Gambar (opsional)</label><input type="file" id="bGambar" accept="image/*"></div>
+          <div class="field"><label>Status</label>
+            <select id="bStatus">
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fBerita").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = normalizeState(dashState);
+        const imgFile = await readFileAsData(document.getElementById("bGambar"));
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          judul: document.getElementById("bJudul").value.trim(),
+          ringkasan: document.getElementById("bRingkasan").value.trim(),
+          isi: document.getElementById("bIsi").value.trim(),
+          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+          status: document.getElementById("bStatus").value,
+          tanggal: item ? item.tanggal : new Date().toISOString()
+        };
+        if (item) {
+          const idx = next.berita.findIndex((b) => String(b.id) === String(item.id));
+          next.berita[idx] = payload;
+        } else {
+          next.berita.unshift(payload);
+        }
+        if (await savePortalDataToGithub(next)) {
+          dashState = next;
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormAgenda(id = null) {
+      const item = id ? dashState.agenda.find((a) => String(a.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Agenda" : "Tambah Agenda";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fAgenda">
+          <div class="field"><label>Nama Kegiatan</label><input type="text" id="aNama" value="${escapeHTML(item ? item.nama_kegiatan : "")}" required></div>
+          <div class="field"><label>Deskripsi</label><textarea id="aDesk">${escapeHTML(item ? item.deskripsi : "")}</textarea></div>
+          <div class="form-grid">
+            <div class="field"><label>Waktu</label><input type="datetime-local" id="aTgl" value="${escapeHTML(item ? item.tanggal : "")}" required></div>
+            <div class="field"><label>Lokasi</label><input type="text" id="aLok" value="${escapeHTML(item ? item.lokasi : "")}"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Tampil di Kegiatan Terbaru?</label>
+              <select id="aTerbaru">
+                <option value="1" ${!item || item.info_terbaru ? "selected" : ""}>Ya</option>
+                <option value="0" ${item && !item.info_terbaru ? "selected" : ""}>Tidak</option>
+              </select>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="aStatus">
+                <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+                <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+              </select>
+            </div>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fAgenda").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = normalizeState(dashState);
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          nama_kegiatan: document.getElementById("aNama").value.trim(),
+          deskripsi: document.getElementById("aDesk").value.trim(),
+          tanggal: document.getElementById("aTgl").value,
+          lokasi: document.getElementById("aLok").value.trim(),
+          info_terbaru: document.getElementById("aTerbaru").value === "1",
+          status: document.getElementById("aStatus").value
+        };
+        if (item) {
+          const idx = next.agenda.findIndex((a) => String(a.id) === String(item.id));
+          next.agenda[idx] = payload;
+        } else {
+          next.agenda.unshift(payload);
+        }
+        if (await savePortalDataToGithub(next)) {
+          dashState = next;
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormGaleri(id = null) {
+      const item = id ? dashState.galeri.find((g) => String(g.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Foto" : "Tambah Foto";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fGaleri">
+          <div class="field"><label>Judul</label><input type="text" id="gJudul" value="${escapeHTML(item ? item.judul : "")}" required></div>
+          <div class="field"><label>Keterangan</label><textarea id="gKet">${escapeHTML(item ? item.keterangan : "")}</textarea></div>
+          <div class="field"><label>File Foto ${item ? "(kosongkan jika tidak diganti)" : ""}</label><input type="file" id="gFoto" accept="image/*" ${item ? "" : "required"}></div>
+          <div class="field"><label>Status</label>
+            <select id="gStatus">
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fGaleri").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = normalizeState(dashState);
+        const imgFile = await readFileAsData(document.getElementById("gFoto"));
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          judul: document.getElementById("gJudul").value.trim(),
+          keterangan: document.getElementById("gKet").value.trim(),
+          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+          status: document.getElementById("gStatus").value,
+          tanggal: item ? item.tanggal : new Date().toISOString()
+        };
+        if (item) {
+          const idx = next.galeri.findIndex((g) => String(g.id) === String(item.id));
+          next.galeri[idx] = payload;
+        } else {
+          next.galeri.unshift(payload);
+        }
+        if (await savePortalDataToGithub(next)) {
+          dashState = next;
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormKeuangan(id = null) {
+      const item = id ? dashState.keuangan.find((k) => String(k.id) === String(id)) : null;
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Transaksi" : "Tambah Transaksi";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fKas">
+          <div class="form-grid">
+            <div class="field"><label>Jenis</label>
+              <select id="kJenis">
+                <option value="pemasukan" ${!item || item.jenis === "pemasukan" ? "selected" : ""}>Penerimaan</option>
+                <option value="pengeluaran" ${item && item.jenis === "pengeluaran" ? "selected" : ""}>Pengeluaran</option>
+              </select>
+            </div>
+            <div class="field"><label>Tanggal</label><input type="date" id="kTgl" value="${escapeHTML(item ? item.tanggal : today)}" required></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Kategori</label><input type="text" id="kKat" value="${escapeHTML(item ? item.kategori : "")}" required></div>
+            <div class="field"><label>Nominal (Rp)</label><input type="number" id="kNom" min="0" step="100" value="${item ? item.nominal : ""}" required></div>
+          </div>
+          <div class="field"><label>Uraian</label><input type="text" id="kUraian" value="${escapeHTML(item ? item.uraian : "")}" required></div>
+          <div class="field"><label>Lampiran Bukti PDF atau Gambar (opsional)</label><input type="file" id="kLampiran" accept="application/pdf,image/*"></div>
+          <div class="field"><label>Status</label>
+            <select id="kStatus">
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fKas").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = normalizeState(dashState);
+        const fileData = await readFileAsData(document.getElementById("kLampiran"));
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          jenis: document.getElementById("kJenis").value,
+          tanggal: document.getElementById("kTgl").value,
+          kategori: document.getElementById("kKat").value.trim(),
+          nominal: Number(document.getElementById("kNom").value || 0),
+          uraian: document.getElementById("kUraian").value.trim(),
+          lampiran_url: fileData ? fileData.dataUrl : (item ? item.lampiran_url : ""),
+          lampiran_nama: fileData ? fileData.name : (item ? item.lampiran_nama : ""),
+          lampiran_tipe: fileData ? fileData.type : (item ? item.lampiran_tipe : ""),
+          status: document.getElementById("kStatus").value
+        };
+        if (item) {
+          const idx = next.keuangan.findIndex((k) => String(k.id) === String(item.id));
+          next.keuangan[idx] = payload;
+        } else {
+          next.keuangan.unshift(payload);
+        }
+        if (await savePortalDataToGithub(next)) {
+          dashState = next;
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    renderDashboard();
+    loadPortalData().then((data) => {
+      dashState = data;
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>

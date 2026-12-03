@@ -1,262 +1,327 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Display Masjid Darussalam</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-gold: #fbbf24;
-            --glass-bg: rgba(15, 23, 42, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.15);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; color: #ffffff; overflow: hidden; background: #000; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .hero {
+      position: relative;
+      min-height: 76vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, var(--banner-mulai) 0%, var(--banner-tengah) 55%, var(--banner-akhir) 100%);
+      background-size: cover;
+      background-position: center;
+      color: var(--banner-teks);
+      border-bottom: 3px solid var(--emas);
+    }
+    .hero-inner { width: 100%; max-width: 1180px; margin: 0 auto; padding: 4rem 1.25rem; }
+    .hero-content { max-width: 720px; }
+    .hero-kicker { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9; margin-bottom: 0.7rem; }
+    .hero-title { font-size: clamp(2.2rem, 5.2vw, 3.65rem); font-weight: 800; line-height: 1.08; text-transform: uppercase; }
+    .hero-subtitle-accent { display: block; font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 800; color: var(--banner-aksen); margin-top: 0.25rem; margin-bottom: 1.15rem; }
+    .hero-desc { font-size: clamp(0.98rem, 1.6vw, 1.08rem); line-height: 1.68; opacity: 0.94; max-width: 600px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 
-        .bg-image { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1565552643952-2591603d6d53?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center; z-index: -2; }
-        .bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.9) 100%); z-index: -1; }
+    .kas-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; margin-bottom: 1.5rem; }
+    .kas-card { background: var(--putih); border-radius: 10px; padding: 1.25rem 1.35rem; border: 1px solid var(--garis); border-top: 3px solid var(--hijau-tua); }
+    .kas-card.saldo { border-top-color: var(--emas); }
+    .kas-nilai { font-size: 1.38rem; font-weight: 800; color: var(--hijau-tua); margin-top: 0.2rem; }
 
-        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
-        .container { display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 2vh 3vw; }
+    .contact-item { padding: 0.8rem 0; border-bottom: 1px solid #edf2ef; }
+    .contact-item:last-of-type { border-bottom: none; }
+    .contact-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--emas); margin-bottom: 0.2rem; }
+    .contact-value { font-size: 0.94rem; font-weight: 500; }
 
-        /* Tombol Gear di Pojok Kanan Atas */
-        .settings-btn {
-            position: fixed; top: 15px; right: 20px; z-index: 1000;
-            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff; width: 40px; height: 40px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            text-decoration: none; font-size: 20px; backdrop-filter: blur(5px);
-            transition: all 0.3s ease;
-        }
-        .settings-btn:hover { background: var(--primary-gold); color: #000; border-color: var(--primary-gold); transform: rotate(90deg); }
+    .maps-card { background: var(--putih); border-radius: 10px; padding: 0.55rem; border: 1px solid var(--garis); display: flex; flex-direction: column; min-height: 330px; }
+    .maps-frame { width: 100%; height: 100%; min-height: 315px; border: 0; border-radius: 7px; flex: 1; }
+    .lampiran-thumb { width: 54px; height: 40px; object-fit: cover; border-radius: 5px; border: 1px solid #cbd6d0; cursor: pointer; }
 
-        .header { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; padding: 1.5rem 2rem; gap: 20px; }
-        .header .clock-box { font-size: 5vw; font-weight: 800; line-height: 1; text-align: left; letter-spacing: 2px; }
-        .header .masjid-info { text-align: center; }
-        .header .masjid-info h1 { font-size: 3vw; font-weight: 700; color: var(--primary-gold); margin-bottom: 5px; text-transform: uppercase; }
-        .header .masjid-info p { font-size: 1.2vw; font-weight: 400; letter-spacing: 1px; color: #ddd; }
-        .header .date-box { text-align: right; line-height: 1.4; }
-        .header .date-box .masehi { font-size: 1.6vw; font-weight: 600; }
-        .header .date-box .hijri { font-size: 1.4vw; font-weight: 400; color: var(--primary-gold); }
-
-        .middle-area { flex-grow: 1; display: flex; align-items: flex-end; padding-bottom: 2vh; }
-        .countdown-box { display: inline-block; padding: 10px 25px; border-radius: 30px; font-size: 1.5vw; font-weight: 600; letter-spacing: 1px; background: rgba(0,0,0,0.6); border: 1px solid var(--primary-gold); color: white; }
-        .countdown-box span { color: var(--primary-gold); font-weight: 700; margin-left: 10px; }
-
-        .footer-area { display: flex; flex-direction: column; gap: 1.5vh; }
-        .prayer-row { display: flex; justify-content: space-between; padding: 10px; gap: 10px; }
-        .prayer-item { flex: 1; text-align: center; padding: 1.5vh 0; border-radius: 10px; transition: all 0.3s ease; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-        .prayer-item h2 { font-size: 1.5vw; font-weight: 600; text-transform: uppercase; color: #fff; margin-bottom: 5px; letter-spacing: 1px; }
-        .prayer-item p { font-size: 3vw; font-weight: 800; letter-spacing: 1px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
-        
-        #box-Imsak   { background: rgba(16, 185, 129, 0.6); border: 1px solid rgba(16, 185, 129, 0.8); } 
-        #box-Fajr    { background: rgba(59, 130, 246, 0.6); border: 1px solid rgba(59, 130, 246, 0.8); } 
-        #box-Sunrise { background: rgba(6, 182, 212, 0.6);  border: 1px solid rgba(6, 182, 212, 0.8); }  
-        #box-Dhuhr   { background: rgba(245, 158, 11, 0.6); border: 1px solid rgba(245, 158, 11, 0.8); } 
-        #box-Asr     { background: rgba(139, 92, 246, 0.6); border: 1px solid rgba(139, 92, 246, 0.8); } 
-        #box-Maghrib { background: rgba(220, 38, 38, 0.6);  border: 1px solid rgba(220, 38, 38, 0.8); }  
-        #box-Isha    { background: rgba(67, 56, 202, 0.6);  border: 1px solid rgba(67, 56, 202, 0.8); }  
-
-        .prayer-item.active { transform: scale(1.08); box-shadow: 0 0 20px rgba(255, 255, 255, 0.6); border: 2px solid #ffffff !important; z-index: 5; }
-        .prayer-item.active h2 { color: var(--primary-gold); text-shadow: 0 0 10px rgba(0,0,0,0.8); }
-        .prayer-item.active p { color: #ffffff; text-shadow: 0 0 15px rgba(255, 255, 255, 0.8); }
-
-        .marquee-box { padding: 12px 20px; font-size: 1.5vw; font-weight: 400; letter-spacing: 1px; }
-        
-        #iqamah-view { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, #1e293b 0%, #000000 100%); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
-        .iqamah-title { font-size: 4vw; color: var(--primary-gold); font-weight: 600; letter-spacing: 3px; }
-        .iqamah-prayer { font-size: 6vw; font-weight: 800; margin: 10px 0; text-transform: uppercase; }
-        .iqamah-timer { font-size: 18vw; font-weight: 800; color: #ef4444; line-height: 1; text-shadow: 0 0 30px rgba(239,68,68,0.5); }
-        #black-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; z-index: 200; }
-    </style>
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(8, 28, 20, 0.65); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--putih); max-width: 700px; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 10px; padding: 1.6rem; border-top: 3px solid var(--emas); }
+  </style>
 </head>
 <body>
-    <!-- Tombol Gear Kecil Menuju Admin -->
-    <a href="admin.html" class="settings-btn" title="Pengaturan Admin">&#9881;</a>
-
-    <div class="bg-image"></div>
-    <div class="bg-overlay"></div>
-
-    <div class="container">
-        <header class="header glass-panel">
-            <div class="clock-box" id="clock">00:00:00</div>
-            <div class="masjid-info">
-                <h1 id="masjid-name">Memuat Data...</h1>
-                <p>Kel. Kalibaru, Kec. Cilincing, Jakarta Utara</p>
-            </div>
-            <div class="date-box">
-                <div class="masehi" id="date-masehi">Memuat...</div>
-                <div class="hijri" id="date-hijri">Memuat...</div>
-            </div>
-        </header>
-
-        <main class="middle-area">
-            <div class="countdown-box glass-panel">
-                Menuju <span id="next-prayer-name">Salat</span> <span id="countdown-timer">--:--:--</span>
-            </div>
-        </main>
-
-        <footer class="footer-area">
-            <div class="prayer-row glass-panel">
-                <div class="prayer-item" id="box-Imsak"><h2>Imsak</h2><p id="time-Imsak">--:--</p></div>
-                <div class="prayer-item" id="box-Fajr"><h2>Subuh</h2><p id="time-Fajr">--:--</p></div>
-                <div class="prayer-item" id="box-Sunrise"><h2>Syuruq</h2><p id="time-Sunrise">--:--</p></div>
-                <div class="prayer-item" id="box-Dhuhr"><h2>Dzuhur</h2><p id="time-Dhuhr">--:--</p></div>
-                <div class="prayer-item" id="box-Asr"><h2>Ashar</h2><p id="time-Asr">--:--</p></div>
-                <div class="prayer-item" id="box-Maghrib"><h2>Maghrib</h2><p id="time-Maghrib">--:--</p></div>
-                <div class="prayer-item" id="box-Isha"><h2>Isya</h2><p id="time-Isha">--:--</p></div>
-            </div>
-            <div class="marquee-box glass-panel">
-                <marquee scrollamount="6">Luruskan dan rapatkan saf, karena lurus dan rapatnya saf termasuk kesempurnaan salat. Matikan alat komunikasi selama salat berlangsung.</marquee>
-            </div>
-        </footer>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#beranda">
+        <span class="brand-icon" id="brandIcon">DA</span>
+        <span class="brand-text">
+          <span class="brand-title" id="navNamaMasjid">MASJID DARUSSALAM</span>
+          <span class="brand-sub" id="navSubMasjid">AL-AMIN</span>
+        </span>
+      </a>
+      <button class="hamburger" id="btnMenu" aria-label="Buka Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="navUtama">
+        <a href="#beranda">Beranda</a>
+        <a href="#profil">Profil</a>
+        <a href="#kegiatan-terbaru">Kegiatan</a>
+        <a href="#berita">Warta</a>
+        <a href="#jadwal">Jadwal</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#keuangan">Keuangan</a>
+        <a href="#kontak">Lokasi &amp; Kontak</a>
+      </nav>
     </div>
+  </header>
 
-    <div id="iqamah-view">
-        <div class="iqamah-title">WAKTU SALAT TELAH TIBA</div>
-        <div class="iqamah-prayer" id="iqamah-prayer-name">SUBUH</div>
-        <div class="iqamah-timer" id="iqamah-timer-text">00:00</div>
+  <section class="hero" id="beranda">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <span class="hero-kicker" id="heroKicker">DEWAN KEMAKMURAN MASJID</span>
+        <h1 class="hero-title">
+          <span id="heroNamaMasjid">MASJID DARUSSALAM</span>
+          <span class="hero-subtitle-accent" id="heroSubMasjid">AL-AMIN</span>
+        </h1>
+        <p class="hero-desc" id="heroTagline"></p>
+        <div class="hero-cta">
+          <a href="#profil" class="btn btn-emas">Profil Masjid</a>
+          <a href="#kontak" class="btn btn-outline-light">Lokasi &amp; Peta</a>
+        </div>
+      </div>
     </div>
-    <div id="black-screen"></div>
-    <audio id="alarm-audio" src="alarm.mp3" preload="auto"></audio>
+  </section>
 
-    <script>
-        const LINK_GOOGLE_SHEETS = ""; // Kosongkan jika pakai GitHub settings.json
+  <section class="container" id="profil">
+    <div class="sec-head"><span class="sec-kicker">Profil</span><h2>Sambutan &amp; Profil Masjid</h2></div>
+    <div class="card" id="boxProfil"></div>
+  </section>
 
-        let settings = { durasi_iqamah: 5, durasi_gelap: 3 };
-        let currentStatus = 'NORMAL';
-        let prayerTimes = {};
-        let activePrayer = '';
+  <section class="container" id="kegiatan-terbaru">
+    <div class="sec-head"><span class="sec-kicker">Sorotan</span><h2>Kegiatan Terbaru</h2></div>
+    <div class="grid-3" id="listKegiatanTerbaru"></div>
+  </section>
 
-        const daysId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        const monthsId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  <section class="container" id="berita">
+    <div class="sec-head"><span class="sec-kicker">Informasi</span><h2>Warta &amp; Pengumuman</h2></div>
+    <div class="grid-3" id="listBerita"></div>
+  </section>
 
-        async function fetchSettings() {
-            try {
-                const res = await fetch('settings.json?t=' + new Date().getTime());
-                settings = await res.json();
-                document.getElementById('masjid-name').innerText = settings.nama_masjid || "Masjid Darussalam Al-Amin";
-            } catch (e) { console.log("Gagal baca settings"); }
-        }
+  <section class="container" id="jadwal">
+    <div class="sec-head"><span class="sec-kicker">Agenda</span><h2>Jadwal Kegiatan Masjid</h2></div>
+    <div id="boxJadwal"></div>
+  </section>
 
-        async function fetchPrayers() {
-            const date = new Date();
-            const url = `https://api.aladhan.com/v1/timings/${date.getDate()}-${date.getMonth()+1}-${date.getFullYear()}?latitude=-6.1054&longitude=106.9315&method=20`;
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                prayerTimes = data.data.timings;
-                
-                ['Imsak', 'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(p => {
-                    if (document.getElementById(`time-${p}`)) document.getElementById(`time-${p}`).innerText = prayerTimes[p];
-                });
+  <section class="container" id="galeri">
+    <div class="sec-head"><span class="sec-kicker">Dokumentasi</span><h2>Galeri Foto</h2></div>
+    <div class="grid-4" id="listGaleri"></div>
+  </section>
 
-                const masehiText = `${daysId[date.getDay()]}, ${date.getDate()} ${monthsId[date.getMonth()]} ${date.getFullYear()}`;
-                document.getElementById('date-masehi').innerText = masehiText;
-                
-                const hijriData = data.data.date.hijri;
-                document.getElementById('date-hijri').innerText = `${hijriData.day} ${hijriData.month.en} ${hijriData.year} H`;
-            } catch (e) { console.log("Gagal fetch jadwal"); }
-        }
+  <section class="container" id="keuangan">
+    <div class="sec-head"><span class="sec-kicker">Keuangan</span><h2>Laporan Kas Masjid</h2></div>
+    <div class="kas-box">
+      <div class="kas-card"><div class="meta">Total Penerimaan</div><div class="kas-nilai" id="pubPemasukan">Rp 0</div></div>
+      <div class="kas-card"><div class="meta">Total Pengeluaran</div><div class="kas-nilai" id="pubPengeluaran">Rp 0</div></div>
+      <div class="kas-card saldo"><div class="meta">Saldo Kas</div><div class="kas-nilai" id="pubSaldo">Rp 0</div></div>
+    </div>
+    <div id="boxTabelKeuangan"></div>
+  </section>
 
-        setInterval(() => {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            const timeString = `${hours}:${minutes}`;
-            
-            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
-            
-            if (currentStatus === 'NORMAL' && Object.keys(prayerTimes).length > 0) {
-                checkAlarm(timeString);
-                updateCountdown(now);
-            }
-        }, 1000);
+  <section class="container" id="kontak">
+    <div class="sec-head"><span class="sec-kicker">Kontak</span><h2>Alamat, Kontak &amp; Peta Lokasi</h2></div>
+    <div class="grid-2-contact">
+      <div class="card" id="boxKontak"></div>
+      <div class="maps-card">
+        <iframe id="iframeMaps" class="maps-frame" title="Peta Lokasi Masjid" loading="lazy" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
 
-        function updateCountdown(now) {
-            const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-            let nextPrayer = null;
-            let nextPrayerTimeObj = null;
+  <footer>
+    <div class="container" style="padding-top:2.2rem;padding-bottom:2.2rem;">
+      <p id="footerCatatan" style="margin-bottom:0.65rem;opacity:0.92;max-width:760px;"></p>
+      <div class="footer-bottom">
+        <p id="footerHakCipta" style="font-size:0.84rem;opacity:0.78;">© 2026 DKM Masjid Darussalam Al-Amin.</p>
+        <a href="login.html" class="admin-secret-link" title="Akses Pengurus">DKM</a>
+      </div>
+    </div>
+  </footer>
 
-            for (let p of prayers) {
-                let [h, m] = prayerTimes[p].split(':');
-                let pTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(h), parseInt(m), 0);
-                if (pTime > now) {
-                    nextPrayer = p;
-                    nextPrayerTimeObj = pTime;
-                    break;
-                }
-            }
+  <div class="modal-backdrop" id="modalDetail">
+    <div class="modal-box">
+      <h3 id="modalJudul" style="font-size:1.3rem;font-weight:700;color:var(--hijau-tua);margin-bottom:0.3rem;"></h3>
+      <div class="meta" id="modalTanggal"></div>
+      <div id="modalMediaWrap" style="margin:0.9rem 0;"></div>
+      <p id="modalIsi" style="white-space:pre-line;"></p>
+      <div style="margin-top:1.25rem;text-align:right;">
+        <button class="btn btn-hijau" id="tutupModal">Tutup</button>
+      </div>
+    </div>
+  </div>
 
-            if (!nextPrayer) {
-                nextPrayer = 'Fajr';
-                let [h, m] = prayerTimes['Fajr'].split(':');
-                nextPrayerTimeObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, parseInt(h), parseInt(m), 0);
-            }
+  <script src="assets/js/data.js"></script>
+  <script>
+    let portalState = normalizeState(defaultState);
 
-            document.querySelectorAll('.prayer-item').forEach(el => el.classList.remove('active'));
-            if (document.getElementById(`box-${nextPrayer}`)) document.getElementById(`box-${nextPrayer}`).classList.add('active');
+    const btnMenu = document.getElementById("btnMenu");
+    const navUtama = document.getElementById("navUtama");
+    btnMenu.addEventListener("click", () => navUtama.classList.toggle("aktif"));
+    navUtama.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => navUtama.classList.remove("aktif")));
 
-            let diff = Math.floor((nextPrayerTimeObj - now) / 1000);
-            let sH = String(Math.floor(diff / 3600)).padStart(2, '0');
-            let sM = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-            let sS = String(diff % 60).padStart(2, '0');
-            
-            const pNames = { Fajr: 'Subuh', Dhuhr: 'Dzuhur', Asr: 'Ashar', Maghrib: 'Maghrib', Isha: 'Isya' };
-            document.getElementById('next-prayer-name').innerText = pNames[nextPrayer];
-            document.getElementById('countdown-timer').innerText = `-${sH}:${sM}:${sS}`;
-        }
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+        e.preventDefault();
+        window.location.href = "login.html";
+      }
+    });
 
-        function checkAlarm(currentTime) {
-            const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-            prayers.forEach(prayer => {
-                if (prayerTimes[prayer] === currentTime && !localStorage.getItem(`alarm_${prayer}_${new Date().getDate()}`)) {
-                    localStorage.setItem(`alarm_${prayer}_${new Date().getDate()}`, 'true');
-                    activePrayer = prayer;
-                    startProsesIqamah();
-                }
-            });
-        }
+    function renderLampiranCell(tr) {
+      if (!tr.lampiran_url) return `<span class="meta">-</span>`;
+      if (isPdfLampiran(tr)) {
+        return `<a href="${tr.lampiran_url}" download="${escapeHTML(tr.lampiran_nama || "dokumen.pdf")}" class="btn btn-hijau btn-sm">Unduh PDF</a>`;
+      }
+      return `<img src="${tr.lampiran_url}" alt="Bukti" class="lampiran-thumb" onclick="lihatBuktiGambar('${tr.id}')">`;
+    }
 
-        function startProsesIqamah() {
-            currentStatus = 'ALARM';
-            document.getElementById('alarm-audio').play().catch(() => console.log("Klik layar 1x untuk audio"));
-            
-            const pNames = { Fajr: 'SUBUH', Dhuhr: 'DZUHUR', Asr: 'ASHAR', Maghrib: 'MAGHRIB', Isha: 'ISYA' };
-            document.getElementById('iqamah-prayer-name').innerText = pNames[activePrayer];
+    function renderPublik(state) {
+      portalState = normalizeState(state);
+      const p = portalState.profil;
 
-            setTimeout(() => {
-                document.getElementById('alarm-audio').pause();
-                currentStatus = 'IQAMAH';
-                document.getElementById('iqamah-view').style.display = 'flex';
-                let timer = settings.durasi_iqamah * 60;
-                
-                let iqInterval = setInterval(() => {
-                    let m = Math.floor(timer / 60);
-                    let s = timer % 60;
-                    document.getElementById('iqamah-timer-text').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-                    timer--;
-                    
-                    if (timer < 0) {
-                        clearInterval(iqInterval);
-                        document.getElementById('iqamah-view').style.display = 'none';
-                        currentStatus = 'BLACKSCREEN';
-                        document.getElementById('black-screen').style.display = 'block';
-                        
-                        setTimeout(() => {
-                            document.getElementById('black-screen').style.display = 'none';
-                            currentStatus = 'NORMAL';
-                        }, settings.durasi_gelap * 60 * 1000);
-                    }
-                }, 1000);
-            }, 5000);
-        }
+      applyTheme(portalState.tema);
+      applyHeroBanner(p, portalState.tema);
 
-        fetchSettings();
-        fetchPrayers();
-        setInterval(fetchSettings, 60000);
-    </script>
+      const fullTitle = [p.nama_masjid, p.sub_nama_masjid].filter(Boolean).join(" ");
+      document.title = fullTitle || "Masjid Darussalam Al-Amin";
+      document.getElementById("navNamaMasjid").textContent = p.nama_masjid;
+      document.getElementById("navSubMasjid").textContent = p.sub_nama_masjid;
+      document.getElementById("heroKicker").textContent = p.kicker_hero;
+      document.getElementById("heroNamaMasjid").textContent = p.nama_masjid;
+      document.getElementById("heroSubMasjid").textContent = p.sub_nama_masjid;
+      document.getElementById("heroTagline").textContent = p.tagline;
+
+      if (p.logo) {
+        const icon = document.getElementById("brandIcon");
+        if (icon && icon.tagName !== "IMG") icon.outerHTML = `<img src="${p.logo}" alt="Logo" id="brandIcon">`;
+        else if (icon) icon.src = p.logo;
+      }
+
+      document.getElementById("boxProfil").innerHTML = (p.sambutan || p.profil_singkat)
+        ? `${p.sambutan ? `<p style="margin-bottom:0.95rem;white-space:pre-line;"><strong>Sambutan:</strong><br>${escapeHTML(p.sambutan)}</p>` : ""}
+           ${p.profil_singkat ? `<p style="white-space:pre-line;"><strong>Profil Masjid:</strong><br>${escapeHTML(p.profil_singkat)}</p>` : ""}`
+        : `<p class="kosong">Data profil masjid belum diisi.</p>`;
+
+      const agendaPub = portalState.agenda.filter((a) => a.status === "published");
+      const agendaTerbaru = agendaPub.filter((a) => a.info_terbaru).slice(0, 4);
+      document.getElementById("listKegiatanTerbaru").innerHTML = agendaTerbaru.length
+        ? agendaTerbaru.map((ag) => `
+            <article class="card">
+              <div class="meta">${formatTanggalWaktu(ag.tanggal)} · ${escapeHTML(ag.lokasi || fullTitle)}</div>
+              <h3>${escapeHTML(ag.nama_kegiatan)}</h3>
+              <p>${escapeHTML(ag.deskripsi)}</p>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada kegiatan terbaru yang dipublikasikan.</p>`;
+
+      const beritaPub = portalState.berita.filter((b) => b.status === "published").slice(0, 6);
+      document.getElementById("listBerita").innerHTML = beritaPub.length
+        ? beritaPub.map((br) => `
+            <article class="card">
+              ${br.gambar ? `<img src="${br.gambar}" alt="${escapeHTML(br.judul)}">` : ""}
+              <div class="meta">${formatTanggal(br.tanggal)}</div>
+              <h3>${escapeHTML(br.judul)}</h3>
+              <p>${escapeHTML(br.ringkasan || br.isi.slice(0, 140))}</p>
+              <button class="btn btn-hijau btn-sm" style="margin-top:0.85rem;" onclick="bukaBerita('${br.id}')">Baca Selengkapnya</button>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada warta atau pengumuman yang dipublikasikan.</p>`;
+
+      document.getElementById("boxJadwal").innerHTML = agendaPub.length
+        ? `<div class="table-wrap"><table>
+            <thead><tr><th>Kegiatan</th><th>Waktu</th><th>Lokasi</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              ${agendaPub.map((jd) => `
+                <tr>
+                  <td><strong>${escapeHTML(jd.nama_kegiatan)}</strong></td>
+                  <td>${formatTanggalWaktu(jd.tanggal)}</td>
+                  <td>${escapeHTML(jd.lokasi || fullTitle)}</td>
+                  <td>${escapeHTML(jd.deskripsi)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table></div>`
+        : `<p class="kosong">Jadwal kegiatan belum tersedia.</p>`;
+
+      const galeriPub = portalState.galeri.filter((g) => g.status === "published").slice(0, 8);
+      document.getElementById("listGaleri").innerHTML = galeriPub.length
+        ? galeriPub.map((gl) => `
+            <article class="card">
+              ${gl.gambar ? `<img src="${gl.gambar}" alt="${escapeHTML(gl.judul)}">` : ""}
+              <h3>${escapeHTML(gl.judul)}</h3>
+              <p class="meta">${escapeHTML(gl.keterangan)}</p>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada foto galeri yang dipublikasikan.</p>`;
+
+      const kasPub = portalState.keuangan.filter((k) => k.status === "published");
+      const masuk = kasPub.filter((k) => k.jenis === "pemasukan").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const keluar = kasPub.filter((k) => k.jenis === "pengeluaran").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      document.getElementById("pubPemasukan").textContent = formatRupiah(masuk);
+      document.getElementById("pubPengeluaran").textContent = formatRupiah(keluar);
+      document.getElementById("pubSaldo").textContent = formatRupiah(masuk - keluar);
+
+      document.getElementById("boxTabelKeuangan").innerHTML = kasPub.length
+        ? `<div class="table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal</th><th>Lampiran</th></tr></thead>
+            <tbody>
+              ${kasPub.map((tr) => `
+                <tr>
+                  <td>${formatTanggal(tr.tanggal)}</td>
+                  <td>${tr.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran"}</td>
+                  <td>${escapeHTML(tr.kategori)}</td>
+                  <td>${escapeHTML(tr.uraian)}</td>
+                  <td><strong>${formatRupiah(tr.nominal)}</strong></td>
+                  <td>${renderLampiranCell(tr)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table></div>`
+        : `<p class="kosong">Belum ada data keuangan yang dipublikasikan.</p>`;
+
+      document.getElementById("iframeMaps").src = resolveMapsEmbedUrl(p);
+      document.getElementById("boxKontak").innerHTML = `
+        <div class="contact-item"><div class="contact-label">Alamat</div><div class="contact-value">${escapeHTML(p.alamat || "-")}</div></div>
+        <div class="contact-item"><div class="contact-label">Telepon / WhatsApp</div><div class="contact-value">${escapeHTML(p.telepon || "-")}</div></div>
+        <div class="contact-item"><div class="contact-label">Email</div><div class="contact-value">${escapeHTML(p.email || "-")}</div></div>
+        <div style="margin-top:1.05rem;">
+          <a href="${escapeHTML(resolveMapsLinkUrl(p))}" target="_blank" rel="noopener noreferrer" class="btn btn-hijau btn-sm">Buka di Google Maps</a>
+        </div>
+      `;
+
+      document.getElementById("footerCatatan").textContent = p.catatan_footer || "";
+      document.getElementById("footerHakCipta").textContent = p.hak_cipta_footer || "";
+    }
+
+    function bukaBerita(id) {
+      const item = portalState.berita.find((b) => String(b.id) === String(id));
+      if (!item) return;
+      document.getElementById("modalJudul").textContent = item.judul;
+      document.getElementById("modalTanggal").textContent = formatTanggal(item.tanggal);
+      document.getElementById("modalMediaWrap").innerHTML = item.gambar ? `<img src="${item.gambar}" style="width:100%;max-height:300px;object-fit:cover;border-radius:7px;">` : "";
+      document.getElementById("modalIsi").textContent = item.isi;
+      document.getElementById("modalDetail").classList.add("open");
+    }
+
+    function lihatBuktiGambar(id) {
+      const tr = portalState.keuangan.find((k) => String(k.id) === String(id));
+      if (!tr || !tr.lampiran_url) return;
+      document.getElementById("modalJudul").textContent = "Bukti Transaksi: " + tr.uraian;
+      document.getElementById("modalTanggal").textContent = `${tr.kategori} · ${formatTanggal(tr.tanggal)} · ${formatRupiah(tr.nominal)}`;
+      document.getElementById("modalMediaWrap").innerHTML = `<img src="${tr.lampiran_url}" style="width:100%;max-height:420px;object-fit:contain;border-radius:7px;background:#f5f6f4;">`;
+      document.getElementById("modalIsi").textContent = tr.lampiran_nama ? "Berkas: " + tr.lampiran_nama : "";
+      document.getElementById("modalDetail").classList.add("open");
+    }
+
+    document.getElementById("tutupModal").addEventListener("click", () => {
+      document.getElementById("modalDetail").classList.remove("open");
+    });
+
+    renderPublik(defaultState);
+    loadPortalData().then((data) => renderPublik(data));
+  </script>
 </body>
 </html>

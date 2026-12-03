@@ -1,0 +1,37 @@
+{
+  "tema": {
+    "preset": "zamrud_emas",
+    "primary": "#0c3525",
+    "secondary": "#15523a",
+    "accent": "#b88b1e",
+    "bg": "#f5f6f4",
+    "surface": "#ffffff",
+    "text": "#18201c",
+    "banner_start": "#081c14",
+    "banner_mid": "#0c3525",
+    "banner_end": "#17523b",
+    "banner_accent": "#d4a632",
+    "banner_text": "#ffffff"
+  },
+  "profil": {
+    "nama_masjid": "MASJID DARUSSALAM",
+    "sub_nama_masjid": "AL-AMIN",
+    "kicker_hero": "DEWAN KEMAKMURAN MASJID",
+    "tagline": "Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.",
+    "sambutan": "Assalamu'alaikum Warahmatullahi Wabarakatuh. Portal ini dikelola oleh pengurus DKM Masjid Darussalam Al-Amin untuk memudahkan jamaah mengakses jadwal kegiatan, warta pengumuman, dokumentasi, serta catatan keuangan kas masjid secara terbuka.",
+    "profil_singkat": "Masjid Darussalam Al-Amin melayani ibadah harian dan Jumat, pembinaan kajian keislaman, kegiatan sosial warga, serta pengelolaan dana infaq, sedekah, dan operasional masjid.",
+    "foto_hero": "",
+    "logo": "",
+    "alamat": "Jl. Darussalam Al-Amin, Lingkungan Masjid Darussalam Al-Amin",
+    "telepon": "+62 812-0000-0000",
+    "email": "sekretariat@masjiddarussalam-alamin.or.id",
+    "maps_embed_url": "https://maps.google.com/maps?q=Masjid%20Darussalam%20Al-Amin&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    "maps_link_url": "https://www.google.com/maps/search/?api=1&query=Masjid+Darussalam+Al-Amin",
+    "catatan_footer": "Portal informasi dan pengelolaan administrasi DKM Masjid Darussalam Al-Amin.",
+    "hak_cipta_footer": "© 2026 DKM Masjid Darussalam Al-Amin."
+  },
+  "berita": [],
+  "agenda": [],
+  "galeri": [],
+  "keuangan": []
+}
